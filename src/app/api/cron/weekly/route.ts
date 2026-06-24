@@ -3,8 +3,13 @@ import { fetchAndSaveMessages } from '@/app/actions/discord';
 import { generateAllChannelSummaries, postSummariesToDiscord } from '@/app/actions/summary';
 import prisma from '@/lib/prisma';
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
   try {
+    const authHeader = request.headers.get('authorization');
+    if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+      return new Response('Unauthorized', { status: 401 });
+    }
+
     console.log("Weekly Cron Job Started:", new Date().toISOString());
 
     // 1. 重複実行のチェック（過去12時間以内に実行されていないか確認）
