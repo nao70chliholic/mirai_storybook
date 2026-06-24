@@ -1,0 +1,82 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Message {
+  id                  String   @id @default(cuid())
+  discord_message_id  String   @unique
+  discord_channel_id  String
+  channel_name        String?
+  author_id           String
+  author_name         String
+  content             String
+  posted_at           DateTime
+  thread_id           String?
+  reply_to_message_id String?
+  has_attachment      Boolean  @default(false)
+  attachment_names    String?  // JSON array of strings
+  reaction_count      Int      @default(0)
+  raw_json            String   // Original Discord API response payload
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+}
+
+model Summary {
+  id             String   @id @default(cuid())
+  period_start   DateTime
+  period_end     DateTime
+  channel_id     String?  // Optional if it's a cross-channel summary
+  summary_type   String   // e.g. "daily", "weekly", "channel", "project"
+  title          String
+  body           String
+  decisions      String?  // JSON
+  open_questions String?  // JSON
+  todos          String?  // JSON
+  risks          String?  // JSON
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+}
+
+model Task {
+  id                String   @id @default(cuid())
+  title             String
+  description       String?
+  owner             String?
+  due_date          DateTime?
+  status            String   @default("todo") // "todo", "in_progress", "review", "done", "on_hold"
+  source_message_id String?  // discord_message_id
+  category          String?
+  priority          String?  // e.g. "high", "medium", "low"
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+}
+
+model Decision {
+  id                String   @id @default(cuid())
+  title             String
+  description       String?
+  decided_at        DateTime
+  source_message_id String?
+  category          String?
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+}
+
+model ProjectMilestone {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  due_date      DateTime?
+  status        String   @default("pending")
+  related_tasks String?  // JSON array of Task IDs
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+}
