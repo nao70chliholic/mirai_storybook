@@ -7,7 +7,7 @@ const apiKey = process.env.GEMINI_API_KEY || "YOUR_GEMINI_API_KEY_HERE";
 const genAI = new GoogleGenerativeAI(apiKey);
 
 // 高度な文脈理解のためにgemini-2.5-proを使用
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 export interface SummaryResult {
   title: string;
