@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
+import ChatWidget from "@/components/ChatWidget";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,12 +30,14 @@ export default function RootLayout({
                 <Link href="/messages" className="hover:text-slate-900">投稿一覧</Link>
                 <Link href="/tasks" className="hover:text-slate-900">タスク管理</Link>
                 <Link href="/milestones" className="hover:text-slate-900">工程表</Link>
+                <Link href="/crowdfunding" className="hover:text-slate-900">クラファン準備</Link>
               </nav>
             </div>
           </header>
           <main className="flex-1 container mx-auto px-4 py-8">
             {children}
           </main>
+          <ChatWidget />
         </div>
       </body>
     </html>
