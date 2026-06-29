@@ -141,11 +141,35 @@ export async function postSummariesToDiscord(batchItems: any[]) {
       }
       textToCopy += `---\n`;
 
-      const result = await discordService.postMessage(reportChannelId, textToCopy);
-      if (result) successCount++;
+      // Discordの文字数制限(2000文字)対策：1900文字ごとに分割して送信
+      const MAX_LENGTH = 1900;
+      let currentIndex = 0;
       
-      // DiscordのAPI制限を避けるために少し待つ
-      await new Promise(resolve => setTimeout(resolve, 500));
+      while (currentIndex < textToCopy.length) {
+        let chunk = textToCopy.substring(currentIndex, currentIndex + MAX_LENGTH);
+        
+        // 途中で切れる場合、キリの良い改行で分割を試みる
+        if (currentIndex + MAX_LENGTH < textToCopy.length) {
+          const lastNewline = chunk.lastIndexOf('\n');
+          if (lastNewline > MAX_LENGTH * 0.8) {
+            chunk = chunk.substring(0, lastNewline);
+            currentIndex += lastNewline + 1;
+          } else {
+            currentIndex += MAX_LENGTH;
+          }
+        } else {
+          currentIndex += MAX_LENGTH;
+        }
+
+        const result = await discordService.postMessage(reportChannelId, chunk);
+        if (result && currentIndex >= textToCopy.length) {
+          // 最後のチャンクが成功した場合のみカウント
+          successCount++;
+        }
+        
+        // DiscordのAPI制限を避けるために少し待つ
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
     }
 
     return { success: true, count: successCount, total: batchItems.length };
